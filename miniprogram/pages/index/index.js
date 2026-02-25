@@ -6,6 +6,13 @@ Page({
     imageFile: null,
     prompt: "",
     loading: false,
+    selectedModel: "claude",
+    models: [
+      { label: "Claude", value: "claude" },
+      { label: "千问", value: "qianwen" },
+      { label: "元宝", value: "yuanbao" },
+      { label: "豆包", value: "doubao" },
+    ],
   },
 
   chooseImage() {
@@ -24,6 +31,10 @@ Page({
     this.setData({ prompt: e.detail.value });
   },
 
+  selectModel(e) {
+    this.setData({ selectedModel: e.currentTarget.dataset.value });
+  },
+
   async generate() {
     if (!this.data.prompt.trim()) {
       wx.showToast({ title: "请输入描述内容", icon: "none" });
@@ -31,7 +42,10 @@ Page({
     }
     this.setData({ loading: true });
 
-    const formData = { prompt: this.data.prompt };
+    const formData = {
+      prompt: this.data.prompt,
+      model: this.data.selectedModel,
+    };
     const filePath = this.data.imageFile?.tempFilePath;
 
     wx.uploadFile({

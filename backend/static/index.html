@@ -93,6 +93,14 @@
     }
     .copy-btn:hover { background: #e5e5ea; }
     .result-text { font-size: 15px; line-height: 1.7; white-space: pre-wrap; color: #333; }
+    .model-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+    .model-btn {
+      flex: 1; min-width: 80px; padding: 8px 12px; border: 1.5px solid #d1d1d6;
+      border-radius: 10px; background: #fff; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; color: #555;
+    }
+    .model-btn:hover { border-color: #FF2D55; color: #FF2D55; }
+    .model-btn.active { border-color: #FF2D55; background: #FF2D55; color: #fff; }
     .result-image {
       margin-top: 12px;
       border-radius: 8px;
@@ -125,6 +133,16 @@
       <img id="preview" src="" alt="预览" />
       <br />
       <span class="remove-btn" id="removeBtn">移除图片</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>选择 AI 模型</label>
+    <div class="model-selector">
+      <button class="model-btn active" data-model="claude" onclick="selectModel(this)">Claude</button>
+      <button class="model-btn" data-model="qianwen" onclick="selectModel(this)">千问</button>
+      <button class="model-btn" data-model="yuanbao" onclick="selectModel(this)">元宝</button>
+      <button class="model-btn" data-model="doubao" onclick="selectModel(this)">豆包</button>
     </div>
   </div>
 
@@ -169,6 +187,13 @@
   const previewWrap = document.getElementById('preview-wrap');
   const uploadArea = document.getElementById('uploadArea');
   const removeBtn = document.getElementById('removeBtn');
+  let selectedModel = 'claude';
+
+  function selectModel(btn) {
+    document.querySelectorAll('.model-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedModel = btn.dataset.model;
+  }
 
   imageInput.addEventListener('change', () => {
     const file = imageInput.files[0];
@@ -208,6 +233,7 @@
 
     const formData = new FormData();
     formData.append('prompt', prompt);
+    formData.append('model', selectedModel);
     const file = imageInput.files[0];
     if (file) formData.append('image', file);
 

@@ -81,3 +81,28 @@
 .generate-btn.loading {
   opacity: 0.7;
 }
+
+.model-row {
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.model-item {
+  flex: 1;
+  min-width: 120rpx;
+  text-align: center;
+  padding: 14rpx 0;
+  border-radius: 12rpx;
+  border: 2rpx solid #ddd;
+  font-size: 26rpx;
+  color: #555;
+  background: #fafafa;
+}
+
+.model-active {
+  border-color: #FF2D55;
+  background: #FF2D55;
+  color: #fff;
+  font-weight: 600;
+}
