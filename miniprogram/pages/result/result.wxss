@@ -1,0 +1,72 @@
+.container {
+  padding: 24rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.platform-icon {
+  font-size: 40rpx;
+}
+
+.platform-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #333;
+}
+
+.content-text {
+  font-size: 28rpx;
+  color: #444;
+  line-height: 1.7;
+  display: block;
+  margin-bottom: 20rpx;
+  white-space: pre-wrap;
+}
+
+.actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.copy-btn {
+  flex: 1;
+  background: #f0f0f0;
+  color: #333;
+  font-size: 26rpx;
+  border-radius: 40rpx;
+  padding: 16rpx 0;
+  border: none;
+}
+
+.open-btn {
+  flex: 1;
+  background: linear-gradient(135deg, #FF2D55, #FF6B35);
+  color: #fff;
+  font-size: 26rpx;
+  border-radius: 40rpx;
+  padding: 16rpx 0;
+  border: none;
+}
+
+.back-btn {
+  width: 100%;
+  background: #fff;
+  color: #FF2D55;
+  font-size: 30rpx;
+  border-radius: 50rpx;
+  padding: 24rpx 0;
+  border: 2rpx solid #FF2D55;
+  margin-top: 8rpx;
+}

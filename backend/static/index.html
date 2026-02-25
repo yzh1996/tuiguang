@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 推文生成</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 32px;
+      background: linear-gradient(135deg, #FF2D55, #FF6B35);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #555; }
+    .upload-area {
+      border: 2px dashed #d1d1d6;
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+    }
+    .upload-area:hover, .upload-area.drag-over {
+      border-color: #FF2D55;
+      background: #fff5f7;
+    }
+    .upload-area input[type=file] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { font-size: 36px; margin-bottom: 8px; }
+    .upload-area p { color: #888; font-size: 14px; }
+    #preview-wrap { margin-top: 12px; display: none; }
+    #preview-wrap img { max-height: 200px; border-radius: 8px; object-fit: contain; }
+    .remove-btn {
+      display: inline-block; margin-top: 8px; font-size: 12px;
+      color: #FF2D55; cursor: pointer; text-decoration: underline;
+    }
+    textarea {
+      width: 100%; border: 1.5px solid #d1d1d6; border-radius: 10px;
+      padding: 12px; font-size: 15px; resize: vertical; min-height: 100px;
+      font-family: inherit; transition: border-color 0.2s; outline: none;
+    }
+    textarea:focus { border-color: #FF2D55; }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #FF2D55, #FF6B35);
+      color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .results { display: none; }
+    .result-card {
+      background: #fff; border-radius: 16px; padding: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 16px;
+    }
+    .result-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .platform-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 700; padding: 4px 10px;
+      border-radius: 20px; color: #fff;
+    }
+    .tag-xhs { background: #FF2D55; }
+    .tag-dy  { background: #000; }
+    .tag-wc  { background: #07C160; }
+    .copy-btn {
+      font-size: 12px; color: #888; background: #f5f5f7;
+      border: none; border-radius: 6px; padding: 4px 10px; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover { background: #e5e5ea; }
+    .result-text { font-size: 15px; line-height: 1.7; white-space: pre-wrap; color: #333; }
+    .result-image {
+      margin-top: 12px;
+      border-radius: 8px;
+      max-width: 100%;
+      height: auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .spinner {
+      display: inline-block; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>✨ AI 推文生成</h1>
+
+  <div class="card">
+    <label>上传图片（可选）</label>
+    <div class="upload-area" id="uploadArea">
+      <input type="file" id="imageInput" accept="image/*" />
+      <div class="upload-icon">🖼️</div>
+      <p>点击或拖拽图片到此处</p>
+      <p style="font-size:12px;margin-top:4px;">支持 JPG / PNG / WEBP</p>
+    </div>
+    <div id="preview-wrap">
+      <img id="preview" src="" alt="预览" />
+      <br />
+      <span class="remove-btn" id="removeBtn">移除图片</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>描述内容 / 提示词</label>
+    <textarea id="promptInput" placeholder="例如：新品上市，一款清爽夏日饮品，主打天然无添加…"></textarea>
+  </div>
+
+  <button class="btn" id="generateBtn" onclick="generate()">生成推文</button>
+
+  <div class="results" id="results">
+    <div class="result-card">
+      <div class="result-header">
+        <span class="platform-tag tag-xhs">📕 小红书</span>
+        <button class="copy-btn" onclick="copy('xhs')">复制</button>
+      </div>
+      <div class="result-text" id="xhs"></div>
+      <img id="xhs-img" class="result-image" style="display:none;" />
+    </div>
+    <div class="result-card">
+      <div class="result-header">
+        <span class="platform-tag tag-dy">🎵 抖音</span>
+        <button class="copy-btn" onclick="copy('dy')">复制</button>
+      </div>
+      <div class="result-text" id="dy"></div>
+      <img id="dy-img" class="result-image" style="display:none;" />
+    </div>
+    <div class="result-card">
+      <div class="result-header">
+        <span class="platform-tag tag-wc">💬 微信朋友圈</span>
+        <button class="copy-btn" onclick="copy('wc')">复制</button>
+      </div>
+      <div class="result-text" id="wc"></div>
+      <img id="wc-img" class="result-image" style="display:none;" />
+    </div>
+  </div>
+</div>
+
+<script>
+  const imageInput = document.getElementById('imageInput');
+  const preview = document.getElementById('preview');
+  const previewWrap = document.getElementById('preview-wrap');
+  const uploadArea = document.getElementById('uploadArea');
+  const removeBtn = document.getElementById('removeBtn');
+
+  imageInput.addEventListener('change', () => {
+    const file = imageInput.files[0];
+    if (!file) return;
+    preview.src = URL.createObjectURL(file);
+    previewWrap.style.display = 'block';
+  });
+
+  removeBtn.addEventListener('click', () => {
+    imageInput.value = '';
+    preview.src = '';
+    previewWrap.style.display = 'none';
+  });
+
+  uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+  uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      imageInput.files = dt.files;
+      preview.src = URL.createObjectURL(file);
+      previewWrap.style.display = 'block';
+    }
+  });
+
+  async function generate() {
+    const prompt = document.getElementById('promptInput').value.trim();
+    if (!prompt) { alert('请输入描述内容'); return; }
+
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>生成中…';
+
+    const formData = new FormData();
+    formData.append('prompt', prompt);
+    const file = imageInput.files[0];
+    if (file) formData.append('image', file);
+
+    try {
+      const res = await fetch('/api/generate', { method: 'POST', body: formData });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      document.getElementById('xhs').textContent = data.xiaohongshu;
+      document.getElementById('dy').textContent = data.douyin;
+      document.getElementById('wc').textContent = data.moments;
+
+      // 显示图片
+      if (data.image_url) {
+        document.getElementById('xhs-img').src = data.image_url;
+        document.getElementById('xhs-img').style.display = 'block';
+        document.getElementById('dy-img').src = data.image_url;
+        document.getElementById('dy-img').style.display = 'block';
+        document.getElementById('wc-img').src = data.image_url;
+        document.getElementById('wc-img').style.display = 'block';
+      } else {
+        document.getElementById('xhs-img').style.display = 'none';
+        document.getElementById('dy-img').style.display = 'none';
+        document.getElementById('wc-img').style.display = 'none';
+      }
+
+      document.getElementById('results').style.display = 'block';
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      alert('生成失败：' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '生成推文';
+    }
+  }
+
+  function copy(id) {
+    const map = { xhs: 'xhs', dy: 'dy', wc: 'wc' };
+    const text = document.getElementById(map[id]).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btns = document.querySelectorAll('.copy-btn');
+      const idx = ['xhs','dy','wc'].indexOf(id);
+      btns[idx].textContent = '已复制 ✓';
+      setTimeout(() => btns[idx].textContent = '复制', 1500);
+    });
+  }
+</script>
+</body>
+</html>
