@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(yum repolist:*)",
+      "Bash(sudo yum-config-manager:*)",
+      "Bash(ssh:*)",
+      "Bash(systemctl status:*)",
+      "Bash(netstat:*)",
+      "Bash(curl:*)",
+      "Bash(/www/server/nginx/sbin/nginx:*)",
+      "Bash(/etc/init.d/nginx restart:*)",
+      "Bash(cat:*)",
+      "Bash(ss:*)",
+      "Bash(journalctl:*)"
+    ]
+  }
+}
